@@ -5,6 +5,8 @@
    paquete, y Tailwind no escanea node_modules por su cuenta: sin esta línea
    no se generan las utilidades que usan. */
 @source "../node_modules/2026-40-ui-react-siamp/dist";
+/* Las pantallas de sesión (acceso, rol, reingreso) de 2026-47-sesion-react-siamp, por la misma razón. */
+@source "../node_modules/2026-47-sesion-react-siamp/dist";
 
 .material-icons {
   font-family: "Material Icons";

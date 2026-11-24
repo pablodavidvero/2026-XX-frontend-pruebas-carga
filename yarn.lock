@@ -12,6 +12,13 @@
     clsx "^2.1.1"
     gantt-schedule-timeline-calendar "3.43.14"
 
+"2026-47-sesion-react-siamp@^4.205757.0":
+  version "4.205757.0"
+  resolved "https://verdaccio-dc1-de.mp.gob.gt/2026-47-sesion-react-siamp/-/2026-47-sesion-react-siamp-4.205757.0.tgz#ed98cc5a66ac632ffb21600e13d3b307bdadf0b1"
+  integrity sha512-SyjktXwy2KBmqyVqdUZERXcJnVRRqrBHZGmqIT+np+dx3mG7J6pLVKUV8lhj0VSfT6lhvz1wDJ8OT8X4+f4mSg==
+  dependencies:
+    crypto-js "^4.2.0"
+
 "@acemir/cssom@^0.9.28":
   version "0.9.33"
   resolved "https://verdaccio-dc1-de.mp.gob.gt/@acemir/cssom/-/cssom-0.9.33.tgz#9f70fe3f4849731386e65bdb8a1827a6948529c1"
@@ -1144,11 +1151,6 @@
   dependencies:
     "@types/deep-eql" "*"
     assertion-error "^2.0.1"
-
-"@types/crypto-js@^4.2.2":
-  version "4.2.2"
-  resolved "https://verdaccio-dc1-de.mp.gob.gt/@types/crypto-js/-/crypto-js-4.2.2.tgz#771c4a768d94eb5922cc202a3009558204df0cea"
-  integrity sha512-sDOLlVbHhXpAUAL0YHDUUwDZf3iN4Bwi4W6a0W0b+QcAezUbRtH4FVb+9J4h+XFPW7l/gQ9F8qC7P+Ec4k8QVQ==
 
 "@types/deep-eql@*":
   version "4.0.2"

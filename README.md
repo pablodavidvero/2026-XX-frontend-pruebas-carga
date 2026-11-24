@@ -5,9 +5,14 @@ lanza una corrida (qué escenario, en qué ambiente, con cuántos usuarios y qu�
 mezcla de comportamientos), se sigue su avance, se revisa el resultado y se
 descarga el reporte. Habla con `2026-XX-back-pruebas-carga`.
 
-Quien usa la herramienta entra con su cuenta institucional (SSO), igual que en
-el portal. Los usuarios de prueba con los que corre cada escenario los
-administra el backend.
+La herramienta está armada como un módulo especializado que corre por su
+cuenta: la sesión la resuelve `2026-47-sesion-react-siamp` en modo
+independiente (acceso con la cuenta institucional del SSO, elección de rol,
+vigilancia del token y reingreso al caducar), y las peticiones al backend salen
+de `crearHttpConSesion`. Por ahora no se monta dentro de Servicios MP; cuando
+tenga su propio tag en el SSO, `VITE_TAG_SYSTEM` y el cliente OAuth pasan a ser
+los suyos (hoy se entra con los del portal). Los usuarios de prueba con los que
+corre cada escenario los administra el backend.
 
 ## Preparación
 
@@ -31,6 +36,8 @@ administra el backend.
 ## Convenciones
 
 - Componentes de `2026-40-ui-react-siamp`; MUI solo para los iconos y el tema.
+- Sesión de `2026-47-sesion-react-siamp`: ninguna pantalla lee el token ni
+  implementa login, rol o reingreso propios.
 - Alias `@/` para importar desde `src`.
 - Lint con las reglas de SonarQube del pipeline (`yarn lint`), pruebas con
   Vitest (`yarn test:run`), cobertura con `yarn test:coverage`.

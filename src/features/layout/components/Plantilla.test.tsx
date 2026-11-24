@@ -1,41 +1,33 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes } from "react-router";
-import { RequireAuth } from "@/features/auth/components/RequireAuth";
-import { guardarSesion, leerSesion } from "@/features/auth/store/sesion.store";
-import { SesionProvider } from "@/features/auth/store/SesionProvider";
+import { MemoryRouter } from "react-router";
+import { useSesionSiamp } from "2026-47-sesion-react-siamp";
 import { Plantilla } from "./Plantilla";
 
-const renderizar = (ruta = "/") =>
+vi.mock("2026-47-sesion-react-siamp", () => ({ useSesionSiamp: vi.fn() }));
+
+const sesionDePrueba = (extra: Partial<ReturnType<typeof useSesionSiamp>> = {}) =>
+  ({
+    identidad: { cui: "1", nip: "1", nombre: "Persona de Prueba", puesto: "", dependencia: "", idDependencia: null },
+    foto: "",
+    puedeCambiarRol: false,
+    cambiarRol: vi.fn(),
+    cerrarSesion: vi.fn(),
+    ...extra,
+  }) as unknown as ReturnType<typeof useSesionSiamp>;
+
+const renderizar = () =>
   render(
-    <SesionProvider>
-      <MemoryRouter initialEntries={[ruta]}>
-        <Routes>
-          <Route path="/login" element={<p>Acceso</p>} />
-          <Route
-            path="/"
-            element={
-              <RequireAuth>
-                <Plantilla>
-                  <p>Contenido</p>
-                </Plantilla>
-              </RequireAuth>
-            }
-          />
-        </Routes>
-      </MemoryRouter>
-    </SesionProvider>
+    <MemoryRouter>
+      <Plantilla>
+        <p>Contenido</p>
+      </Plantilla>
+    </MemoryRouter>
   );
 
-describe("Plantilla y RequireAuth", () => {
-  it("sin sesión manda al acceso", () => {
-    renderizar();
-    expect(screen.getByText("Acceso")).toBeInTheDocument();
-    expect(screen.queryByText("Contenido")).not.toBeInTheDocument();
-  });
-
-  it("con sesión muestra la marca, el ambiente, el nombre y el contenido", () => {
-    guardarSesion({ accessToken: "tok", cui: "1", nombre: "Persona de Prueba", vence: Date.now() + 1000 });
+describe("Plantilla", () => {
+  it("muestra la marca, el ambiente, el nombre de la persona y el contenido", () => {
+    vi.mocked(useSesionSiamp).mockReturnValue(sesionDePrueba());
     renderizar();
     expect(screen.getByText("Contenido")).toBeInTheDocument();
     expect(screen.getByText("Pruebas de carga")).toBeInTheDocument();
@@ -43,12 +35,29 @@ describe("Plantilla y RequireAuth", () => {
     expect(screen.getByText("Persona de Prueba")).toBeInTheDocument();
   });
 
-  it("cerrar sesión borra la sesión y vuelve al acceso", async () => {
-    guardarSesion({ accessToken: "tok", cui: "1", nombre: "Persona de Prueba", vence: Date.now() + 1000 });
+  it("cerrar sesión se lo pide al paquete de sesión", async () => {
+    const sesion = sesionDePrueba();
+    vi.mocked(useSesionSiamp).mockReturnValue(sesion);
     renderizar();
     await userEvent.click(screen.getByRole("button", { name: /opciones de usuario/i }));
     await userEvent.click(await screen.findByText("Cerrar sesión"));
-    expect(await screen.findByText("Acceso")).toBeInTheDocument();
-    expect(leerSesion()).toBeNull();
+    expect(sesion.cerrarSesion).toHaveBeenCalledTimes(1);
+  });
+
+  it("con más de un rol ofrece cambiarlo", async () => {
+    const sesion = sesionDePrueba({ puedeCambiarRol: true });
+    vi.mocked(useSesionSiamp).mockReturnValue(sesion);
+    renderizar();
+    await userEvent.click(screen.getByRole("button", { name: /opciones de usuario/i }));
+    await userEvent.click(await screen.findByText("Cambiar rol"));
+    expect(sesion.cambiarRol).toHaveBeenCalledTimes(1);
+  });
+
+  it("con un solo rol no ofrece cambiarlo", async () => {
+    vi.mocked(useSesionSiamp).mockReturnValue(sesionDePrueba());
+    renderizar();
+    await userEvent.click(screen.getByRole("button", { name: /opciones de usuario/i }));
+    await screen.findByText("Cerrar sesión");
+    expect(screen.queryByText("Cambiar rol")).not.toBeInTheDocument();
   });
 });
