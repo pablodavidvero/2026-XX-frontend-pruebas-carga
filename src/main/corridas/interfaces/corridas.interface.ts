@@ -1,0 +1,163 @@
+/* Contratos de 2026-XX-back-pruebas-carga (`/pruebas-carga`). */
+
+export interface VarianteEscenario {
+  id: string;
+  nombre: string;
+  descripcion: string;
+  pesoPorDefecto: number;
+}
+
+export interface OpcionEscenario {
+  id: string;
+  nombre: string;
+  descripcion: string;
+  tipo: "numero" | "texto" | "booleano";
+  porDefecto: string | number | boolean;
+  min?: number;
+  max?: number;
+}
+
+export interface PesoVariante {
+  variante: string;
+  peso: number;
+}
+
+export interface Escenario {
+  id: string;
+  nombre: string;
+  descripcion: string;
+  modulo: { id: string; nombre: string };
+  variantes: VarianteEscenario[];
+  opciones: OpcionEscenario[];
+  mezclaPorDefecto: PesoVariante[];
+  validacion: string | null;
+  reinicioDisponible: boolean;
+  reinicioManual: string | null;
+  /** Ids de los ambientes donde puede correr. */
+  ambientes: string[];
+}
+
+export interface Ambiente {
+  id: string;
+  nombre: string;
+  urlOauth: string;
+  modulos: { id: string; url: string }[];
+}
+
+export type Opciones = Record<string, string | number | boolean>;
+
+export interface ParametrosCorrida {
+  escenario: string;
+  ambiente: string;
+  cantidadUsuarios?: number;
+  mezcla: PesoVariante[];
+  rampaSegundos: number;
+  pausaMinMs: number;
+  pausaMaxMs: number;
+  opciones: Opciones;
+}
+
+export type EstadoCorrida = "EN_CURSO" | "TERMINADA" | "FALLIDA";
+export type Desenlace = "COMPLETADO" | "RECHAZADO" | "FALLO";
+
+export interface Medicion {
+  usuario: string;
+  variante: string;
+  paso: string;
+  status: number;
+  ms: number;
+  esperado: boolean;
+  codigo: string | null;
+  mensaje: string | null;
+}
+
+export interface ResultadoUsuario {
+  usuario: string;
+  variante: string;
+  cui: string;
+  desenlace: Desenlace;
+  referencia: string | null;
+  msTotal: number;
+  msProceso: number | null;
+  msSistema: number;
+  msPausas: number;
+  intentosFallidos: number;
+  error: string | null;
+}
+
+export interface Estadistica {
+  cantidad: number;
+  min: number;
+  p50: number;
+  p95: number;
+  max: number;
+  promedio: number;
+}
+
+export interface EstadisticaPaso extends Estadistica {
+  paso: string;
+  exitosas: number;
+  fallasEsperadas: number;
+  fallasInesperadas: number;
+}
+
+export interface EstadisticaVariante {
+  variante: string;
+  usuarios: number;
+  completados: number;
+  total: Estadistica;
+  proceso: Estadistica;
+  sistema: Estadistica;
+}
+
+export interface Resumen {
+  usuarios: number;
+  completados: number;
+  rechazados: number;
+  fallos: number;
+  intentosFallidos: number;
+  erroresInesperados: Medicion[];
+  total: Estadistica;
+  proceso: Estadistica;
+  sistema: Estadistica;
+  porPaso: EstadisticaPaso[];
+  porVariante: EstadisticaVariante[];
+}
+
+export interface CorridaResumida {
+  id: string;
+  estado: EstadoCorrida;
+  parametros: ParametrosCorrida;
+  nombreEscenario: string;
+  nombreAmbiente: string;
+  lanzadaPor: string;
+  inicioUtc: string;
+  finUtc: string | null;
+  avance: { total: number; terminados: number };
+  resumen: Resumen | null;
+  error: string | null;
+}
+
+export interface Corrida extends CorridaResumida {
+  resultados: ResultadoUsuario[];
+  mediciones: Medicion[];
+}
+
+/** Lo que se envía al lanzar una corrida; el backend completa lo que falte. */
+export interface NuevaCorrida {
+  escenario: string;
+  ambiente: string;
+  cantidadUsuarios?: number;
+  mezcla?: PesoVariante[];
+  rampaSegundos?: number;
+  pausaMinMs?: number;
+  pausaMaxMs?: number;
+  opciones?: Opciones;
+}
+
+export interface RespuestaApi<T> {
+  valid: boolean;
+  msg: string;
+  data: T;
+  code?: string;
+}

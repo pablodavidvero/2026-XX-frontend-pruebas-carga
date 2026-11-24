@@ -1,0 +1,26 @@
+/* Tokens del sistema de diseño de Servicios MP (incluye @import "tailwindcss"). */
+@import "2026-40-ui-react-siamp/styles/mp-theme.css";
+
+/* Los componentes de 2026-40-ui-react-siamp traen sus clases de Tailwind dentro del
+   paquete, y Tailwind no escanea node_modules por su cuenta: sin esta línea
+   no se generan las utilidades que usan. */
+@source "../node_modules/2026-40-ui-react-siamp/dist";
+
+.material-icons {
+  font-family: "Material Icons";
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  font-feature-settings: "liga";
+}
+
+body.MuiModal-open {
+  padding-right: 0 !important;
+}

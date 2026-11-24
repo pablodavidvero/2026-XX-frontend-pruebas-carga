@@ -1,0 +1,26 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+coverage
+
+# Ambiente: lleva la clave del OAuth y la llave de cifrado del portal (copiar de .env.ejemplo)
+.env.localhost
+.env.development
+.env.staging
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+
+# Cache de dependencias optimizadas de Vite
+.vite/
