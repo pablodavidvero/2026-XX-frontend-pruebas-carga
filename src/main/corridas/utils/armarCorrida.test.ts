@@ -18,6 +18,7 @@ const escenario: Escenario = {
   mezclaPorDefecto: [],
   validacion: null,
   reinicioDisponible: false,
+  estadoDisponible: false,
   reinicioManual: null,
   ambientes: ["DE"],
 };

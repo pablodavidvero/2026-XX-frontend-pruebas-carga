@@ -69,7 +69,7 @@ const renderizar = () =>
 describe("DetalleCorridaPage", () => {
   beforeEach(() => {
     vi.mocked(servicios.listarEscenarios).mockResolvedValue([
-      { id: "e", nombre: "E", descripcion: "", modulo: { id: "M", nombre: "M" }, variantes: [], opciones: [], mezclaPorDefecto: [], validacion: "Correr el SQL de validación.", reinicioDisponible: false, reinicioManual: null, ambientes: ["DE"] },
+      { id: "e", nombre: "E", descripcion: "", modulo: { id: "M", nombre: "M" }, variantes: [], opciones: [], mezclaPorDefecto: [], validacion: "Correr el SQL de validación.", reinicioDisponible: false, reinicioManual: null, estadoDisponible: false, ambientes: ["DE"] },
     ]);
   });
 

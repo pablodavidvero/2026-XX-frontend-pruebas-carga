@@ -33,8 +33,22 @@ export interface Escenario {
   validacion: string | null;
   reinicioDisponible: boolean;
   reinicioManual: string | null;
+  /** El módulo expone la consulta de su estado (`GET /escenarios/:id/estado`). */
+  estadoDisponible: boolean;
   /** Ids de los ambientes donde puede correr. */
   ambientes: string[];
+}
+
+export type TonoEstado = "exito" | "info" | "alerta" | "error" | "neutro";
+
+/** Estado del módulo según su propia API, consultado con un usuario de prueba antes de lanzar la corrida. */
+export interface EstadoModulo {
+  titulo: string;
+  situacion: { codigo: string; texto: string; tono: TonoEstado };
+  /** El módulo aceptaría ahora el proceso que prueba el escenario. */
+  listoParaCorrida: boolean;
+  consultadoEn: string;
+  detalles: { etiqueta: string; valor: string }[];
 }
 
 export interface Ambiente {

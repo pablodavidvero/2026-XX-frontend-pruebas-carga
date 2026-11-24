@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { Alerta, Boton, CampoTexto, Cargador, Combo, EncabezadoPagina, Tarjeta } from "2026-40-ui-react-siamp";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
+import { EstadoEscenario } from "../components/EstadoEscenario";
 import { ReinicioEscenario } from "../components/ReinicioEscenario";
 import { useAmbientes, useEscenarios, useIniciarCorrida } from "../hooks/useCorridas";
 import { mensajeDeError } from "../services/corridas.services";
@@ -159,6 +160,13 @@ export const NuevaCorridaPage = () => {
               </div>
             </Tarjeta>
           )}
+
+          <Tarjeta
+            titulo="Estado del módulo"
+            descripcion="Lo que el módulo informa de sí mismo en el ambiente elegido, consultado con un usuario de prueba; si no está listo, reinicie el escenario antes de lanzar la corrida."
+          >
+            <EstadoEscenario escenario={escenario} ambiente={idAmbiente} />
+          </Tarjeta>
 
           <Tarjeta
             titulo="Antes de repetir una corrida"

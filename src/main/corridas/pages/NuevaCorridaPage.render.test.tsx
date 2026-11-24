@@ -11,6 +11,7 @@ vi.mock("../services/corridas.services", async (importar) => ({
   listarEscenarios: vi.fn(),
   listarAmbientes: vi.fn(),
   iniciarCorrida: vi.fn(),
+  obtenerEstadoEscenario: vi.fn(),
 }));
 
 const escenario: Escenario = {
@@ -26,6 +27,7 @@ const escenario: Escenario = {
   mezclaPorDefecto: [{ variante: "DIRECTO", peso: 60 }, { variante: "DOBLE_ENVIO", peso: 40 }],
   validacion: null,
   reinicioDisponible: false,
+  estadoDisponible: false,
   reinicioManual: "Correr el script de reinicio.",
   ambientes: ["DE"],
 };

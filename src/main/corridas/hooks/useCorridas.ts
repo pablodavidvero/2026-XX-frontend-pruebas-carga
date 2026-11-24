@@ -10,6 +10,7 @@ export const CLAVES = {
   ambientes: ["ambientes"] as const,
   corridas: ["corridas"] as const,
   corrida: (id: string) => ["corridas", id] as const,
+  estadoEscenario: (escenario: string, ambiente: string) => ["escenarios", escenario, "estado", ambiente] as const,
 };
 
 export const useEscenarios = () => useQuery({ queryKey: CLAVES.escenarios, queryFn: servicios.listarEscenarios, staleTime: 5 * 60 * 1000 });
@@ -40,7 +41,20 @@ export const useIniciarCorrida = () => {
   });
 };
 
-export const useReiniciarEscenario = () =>
-  useMutation({
+/** Tras reiniciar, el estado del módulo cambia: se vuelve a consultar. */
+export const useReiniciarEscenario = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
     mutationFn: ({ escenario, ambiente }: { escenario: string; ambiente: string }) => servicios.reiniciarEscenario(escenario, ambiente),
+    onSuccess: (_mensaje, { escenario, ambiente }) => queryClient.invalidateQueries({ queryKey: CLAVES.estadoEscenario(escenario, ambiente) }),
+  });
+};
+
+/** Estado del módulo del escenario en el ambiente; se consulta al elegir ambos y al pedirlo. */
+export const useEstadoEscenario = (escenario: string | null, ambiente: string | null) =>
+  useQuery({
+    queryKey: CLAVES.estadoEscenario(escenario ?? "", ambiente ?? ""),
+    queryFn: () => servicios.obtenerEstadoEscenario(escenario ?? "", ambiente ?? ""),
+    enabled: Boolean(escenario && ambiente),
+    staleTime: 30 * 1000,
   });

@@ -22,6 +22,7 @@ const escenario: Escenario = {
   mezclaPorDefecto: [],
   validacion: null,
   reinicioDisponible: true,
+  estadoDisponible: false,
   reinicioManual: "Correr el script SQL.",
   ambientes: ["DE"],
 };
