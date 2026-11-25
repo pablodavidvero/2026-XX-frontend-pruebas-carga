@@ -37,8 +37,10 @@ export const NuevaCorridaPage = () => {
 
   const opcionesAmbiente = (ambientes.data ?? [])
     .filter((a) => !escenario || escenario.ambientes.includes(a.id))
-    .map((a) => ({ valor: a.id, etiqueta: a.nombre, descripcion: a.urlOauth }));
-  const nombreAmbiente = ambientes.data?.find((a) => a.id === idAmbiente)?.nombre;
+    .map((a) => ({ valor: a.id, etiqueta: a.nombre, descripcion: `${a.usuariosPrueba} usuarios de prueba · ${a.urlOauth}` }));
+  const ambienteElegido = ambientes.data?.find((a) => a.id === idAmbiente);
+  const nombreAmbiente = ambienteElegido?.nombre;
+  const usuariosDisponibles = ambienteElegido?.usuariosPrueba;
   const sumaPesos = Object.values(pesos).reduce((suma, peso) => suma + (enteroONada(peso) ?? 0), 0);
 
   const onSubmit = (evento: { preventDefault: () => void }) => {
@@ -113,7 +115,17 @@ export const NuevaCorridaPage = () => {
         <>
           <Tarjeta titulo="Usuarios y ritmo" descripcion="Las pausas simulan el tiempo que una persona tarda entre un paso y otro.">
             <div className="grid gap-4 md:grid-cols-4">
-              <CampoTexto etiqueta="Usuarios" valor={campos.cantidadUsuarios} onCambiar={campo("cantidadUsuarios")} inputMode="numeric" pista="Vacío: todos los disponibles" />
+              <CampoTexto
+                etiqueta="Usuarios"
+                valor={campos.cantidadUsuarios}
+                onCambiar={campo("cantidadUsuarios")}
+                inputMode="numeric"
+                pista={
+                  usuariosDisponibles === undefined
+                    ? "Vacío: todos los disponibles"
+                    : `Vacío: todos. Hay ${usuariosDisponibles} usuarios de prueba en ${nombreAmbiente}.`
+                }
+              />
               <CampoTexto etiqueta="Rampa (segundos)" valor={campos.rampaSegundos} onCambiar={campo("rampaSegundos")} inputMode="numeric" pista="0: todos a la vez" />
               <CampoTexto etiqueta="Pausa mínima (ms)" valor={campos.pausaMinMs} onCambiar={campo("pausaMinMs")} inputMode="numeric" />
               <CampoTexto etiqueta="Pausa máxima (ms)" valor={campos.pausaMaxMs} onCambiar={campo("pausaMaxMs")} inputMode="numeric" />

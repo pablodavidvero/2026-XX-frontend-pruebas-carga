@@ -1,6 +1,15 @@
 import axios from "axios";
 import pruebasCargaHttp from "@/lib/axios/pruebasCargaHttp";
-import type { Ambiente, Corrida, CorridaResumida, Escenario, EstadoModulo, NuevaCorrida, RespuestaApi } from "../interfaces/corridas.interface";
+import type {
+  Ambiente,
+  Corrida,
+  CorridaResumida,
+  Escenario,
+  EstadoModulo,
+  NuevaCorrida,
+  PeriodoReinicio,
+  RespuestaApi,
+} from "../interfaces/corridas.interface";
 
 export const MENSAJE_ERROR_GENERAL = "No fue posible completar la operación. Intente de nuevo más tarde.";
 
@@ -47,8 +56,11 @@ export const obtenerReporte = async (id: string): Promise<string> => {
   return data;
 };
 
-export const reiniciarEscenario = async (idEscenario: string, ambiente: string): Promise<string> => {
-  const { data } = await pruebasCargaHttp.post<RespuestaApi<object>>(`/escenarios/${encodeURIComponent(idEscenario)}/reinicio`, { ambiente });
+export const reiniciarEscenario = async (idEscenario: string, ambiente: string, periodo: PeriodoReinicio): Promise<string> => {
+  const { data } = await pruebasCargaHttp.post<RespuestaApi<object>>(`/escenarios/${encodeURIComponent(idEscenario)}/reinicio`, {
+    ambiente,
+    ...periodo,
+  });
   return data.msg;
 };
 

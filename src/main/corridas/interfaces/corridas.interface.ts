@@ -56,6 +56,14 @@ export interface Ambiente {
   nombre: string;
   urlOauth: string;
   modulos: { id: string; url: string }[];
+  /** Cuentas de prueba del SSO registradas para el ambiente: el máximo de usuarios de una corrida. */
+  usuariosPrueba: number;
+}
+
+/** Con qué período queda el módulo al reiniciar, en minutos respecto de ahora (negativo = ya abrió). */
+export interface PeriodoReinicio {
+  minutosInicio: number;
+  minutosFin: number;
 }
 
 export type Opciones = Record<string, string | number | boolean>;

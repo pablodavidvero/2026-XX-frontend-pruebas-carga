@@ -33,8 +33,8 @@ const escenario: Escenario = {
 };
 
 const ambientes: Ambiente[] = [
-  { id: "DE", nombre: "Desarrollo", urlOauth: "https://sso-de.mp.gob.gt/oauth", modulos: [] },
-  { id: "ST", nombre: "Staging", urlOauth: "https://sso-st.mp.gob.gt/oauth", modulos: [] },
+  { id: "DE", nombre: "Desarrollo", urlOauth: "https://sso-de.mp.gob.gt/oauth", modulos: [], usuariosPrueba: 30 },
+  { id: "ST", nombre: "Staging", urlOauth: "https://sso-st.mp.gob.gt/oauth", modulos: [], usuariosPrueba: 30 },
 ];
 
 const renderizar = () =>

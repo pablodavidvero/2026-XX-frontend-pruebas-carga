@@ -53,7 +53,7 @@ describe("ReinicioEscenario", () => {
     expect(await screen.findByText(/listo para otra corrida en Desarrollo/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Reiniciar" }));
 
-    await waitFor(() => expect(servicios.reiniciarEscenario).toHaveBeenCalledWith("e", "DE"));
+    await waitFor(() => expect(servicios.reiniciarEscenario).toHaveBeenCalledWith("e", "DE", { minutosInicio: -5, minutosFin: 120 }));
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith("El escenario se reinició."));
   });
 
