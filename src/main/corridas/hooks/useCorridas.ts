@@ -10,6 +10,7 @@ export const CLAVES = {
   ambientes: ["ambientes"] as const,
   corridas: ["corridas"] as const,
   corrida: (id: string) => ["corridas", id] as const,
+  peticionesUsuario: (id: string, usuario: string) => ["corridas", id, "usuarios", usuario, "peticiones"] as const,
   estadoEscenario: (escenario: string, ambiente: string) => ["escenarios", escenario, "estado", ambiente] as const,
 };
 
@@ -31,6 +32,15 @@ export const useCorrida = (id: string | undefined) =>
     queryFn: () => servicios.obtenerCorrida(id ?? ""),
     enabled: Boolean(id),
     refetchInterval: (consulta) => (consulta.state.data?.estado === "EN_CURSO" ? INTERVALO_EN_CURSO_MS : false),
+  });
+
+/** El flujo de peticiones de un usuario; se pide al abrirlo y no cambia una vez terminada la corrida. */
+export const usePeticionesUsuario = (id: string, usuario: string | null) =>
+  useQuery({
+    queryKey: CLAVES.peticionesUsuario(id, usuario ?? ""),
+    queryFn: () => servicios.obtenerPeticionesUsuario(id, usuario ?? ""),
+    enabled: Boolean(usuario),
+    staleTime: Infinity,
   });
 
 export const useIniciarCorrida = () => {

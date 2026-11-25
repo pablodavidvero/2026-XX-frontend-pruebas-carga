@@ -8,6 +8,7 @@ import type {
   EstadoModulo,
   NuevaCorrida,
   OpcionesReinicio,
+  Peticion,
   RespuestaApi,
 } from "../interfaces/corridas.interface";
 
@@ -40,6 +41,14 @@ export const listarCorridas = async (): Promise<{ corridas: CorridaResumida[]; e
 export const obtenerCorrida = async (id: string): Promise<Corrida> => {
   const { data } = await pruebasCargaHttp.get<RespuestaApi<{ corrida: Corrida }>>(`/corridas/${encodeURIComponent(id)}`);
   return data.data.corrida;
+};
+
+/** Las peticiones de un usuario de la corrida, en el orden en que salieron. */
+export const obtenerPeticionesUsuario = async (id: string, usuario: string): Promise<Peticion[]> => {
+  const { data } = await pruebasCargaHttp.get<RespuestaApi<{ peticiones: Peticion[] }>>(
+    `/corridas/${encodeURIComponent(id)}/usuarios/${encodeURIComponent(usuario)}/peticiones`
+  );
+  return data.data.peticiones;
 };
 
 export const iniciarCorrida = async (nueva: NuevaCorrida): Promise<CorridaResumida> => {

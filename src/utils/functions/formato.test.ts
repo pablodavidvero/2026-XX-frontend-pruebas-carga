@@ -1,4 +1,4 @@
-import { duracion, fechaHora, milisegundos, porcentaje, segundos } from "./formato";
+import { duracion, fechaHora, milisegundos, porcentaje, segundos, tamano } from "./formato";
 
 describe("formato", () => {
   it("convierte milisegundos a segundos con un decimal y a milisegundos redondeados", () => {
@@ -15,6 +15,13 @@ describe("formato", () => {
   it("calcula la duración entre dos fechas", () => {
     expect(duracion("2026-11-24T10:00:00.000Z", "2026-11-24T10:01:30.000Z")).toBe("90.0 s");
     expect(duracion("2026-11-24T10:00:00.000Z", null)).toBe("");
+  });
+
+  it("muestra tamaños en bytes o kilobytes y vacío sin tamaño", () => {
+    expect(tamano(820)).toBe("820 B");
+    expect(tamano(307200)).toBe("300.0 KB");
+    expect(tamano(null)).toBe("");
+    expect(tamano(undefined)).toBe("");
   });
 
   it("calcula porcentajes enteros y 0 sin total", () => {

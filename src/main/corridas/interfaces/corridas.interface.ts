@@ -90,10 +90,33 @@ export interface Medicion {
   variante: string;
   paso: string;
   status: number;
+  /** De que sale la petición a que termina de llegar la respuesta. */
   ms: number;
   esperado: boolean;
   codigo: string | null;
   mensaje: string | null;
+}
+
+/**
+ * Una petición del flujo de un usuario, con su detalle. Los campos opcionales
+ * faltan en las corridas anteriores al 2026-11-25, que no los medían.
+ */
+export interface Peticion extends Medicion {
+  orden: number;
+  inicioUtc?: string;
+  /** Desde que arrancó el usuario (antes del login) hasta que salió la petición. */
+  desdeInicioMs?: number;
+  metodo?: string;
+  ruta?: string;
+  /** Hasta que llegan los encabezados: lo que tardó el servidor en contestar. */
+  msEspera?: number;
+  /** Lo que tardó en llegar el cuerpo de la respuesta. */
+  msRecepcion?: number;
+  bytesEnviados?: number | null;
+  bytesRecibidos?: number | null;
+  /** Lo enviado y lo obtenido, resumidos y sin datos sensibles. */
+  enviado?: string | null;
+  obtenido?: string | null;
 }
 
 export interface ResultadoUsuario {
@@ -114,6 +137,8 @@ export interface Estadistica {
   cantidad: number;
   min: number;
   p50: number;
+  /** Falta en las corridas anteriores al 2026-11-25. */
+  p90?: number;
   p95: number;
   max: number;
   promedio: number;
@@ -124,6 +149,10 @@ export interface EstadisticaPaso extends Estadistica {
   exitosas: number;
   fallasEsperadas: number;
   fallasInesperadas: number;
+  /** Fallas inesperadas sobre el total, en porcentaje; falta en corridas anteriores. */
+  porcentajeError?: number;
+  /** Mediana de lo que tardó el servidor en contestar; falta en corridas anteriores. */
+  esperaP50?: number;
 }
 
 export interface EstadisticaVariante {
@@ -146,6 +175,8 @@ export interface Resumen {
   proceso: Estadistica;
   sistema: Estadistica;
   porPaso: EstadisticaPaso[];
+  /** Pasos que el escenario marca como críticos; falta en corridas anteriores. */
+  accionesCriticas?: EstadisticaPaso[];
   porVariante: EstadisticaVariante[];
 }
 
@@ -163,9 +194,9 @@ export interface CorridaResumida {
   error: string | null;
 }
 
+/** El detalle de una corrida; las peticiones de cada usuario se piden aparte. */
 export interface Corrida extends CorridaResumida {
   resultados: ResultadoUsuario[];
-  mediciones: Medicion[];
 }
 
 /** Lo que se envía al lanzar una corrida; el backend completa lo que falte. */

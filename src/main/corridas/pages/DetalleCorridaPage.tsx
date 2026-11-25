@@ -9,7 +9,9 @@ import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 import ReportProblemOutlinedIcon from "@mui/icons-material/ReportProblemOutlined";
 import RuleIcon from "@mui/icons-material/Rule";
 import { duracion, fechaHora, milisegundos, porcentaje, segundos } from "@/utils/functions/formato";
+import TimelineIcon from "@mui/icons-material/Timeline";
 import { EstadoCorrida } from "../components/EstadoCorrida";
+import { FlujoPeticiones } from "../components/FlujoPeticiones";
 import { useCorrida, useEscenarios } from "../hooks/useCorridas";
 import type { Estadistica, EstadisticaPaso, EstadisticaVariante, Medicion, ResultadoUsuario } from "../interfaces/corridas.interface";
 import { mensajeDeError, obtenerReporte } from "../services/corridas.services";
@@ -55,6 +57,27 @@ const COLUMNAS_PASOS: TablaColumna<EstadisticaPaso>[] = [
   { clave: "max", titulo: "Máx.", alineacion: "derecha", celda: (p) => milisegundos(p.max) },
 ];
 
+/** Las acciones que el escenario marca como críticas; "Servidor" es hasta que llegan los encabezados de la respuesta. */
+const COLUMNAS_CRITICAS: TablaColumna<EstadisticaPaso>[] = [
+  { clave: "paso", titulo: "Acción", destacada: true },
+  { clave: "cantidad", titulo: "Llamadas", alineacion: "derecha" },
+  { clave: "exitosas", titulo: "Exitosas", alineacion: "derecha" },
+  {
+    clave: "fallasInesperadas",
+    titulo: "Errores",
+    alineacion: "derecha",
+    celda: (p) => (p.fallasInesperadas > 0 ? <Insignia tono="error">{p.fallasInesperadas}</Insignia> : "0"),
+  },
+  { clave: "porcentajeError", titulo: "% error", alineacion: "derecha", celda: (p) => `${(p.porcentajeError ?? 0).toFixed(1)} %` },
+  { clave: "min", titulo: "Mín.", alineacion: "derecha", celda: (p) => milisegundos(p.min) },
+  { clave: "p50", titulo: "Mediana", alineacion: "derecha", celda: (p) => milisegundos(p.p50) },
+  { clave: "p90", titulo: "p90", alineacion: "derecha", celda: (p) => milisegundos(p.p90 ?? p.p95) },
+  { clave: "p95", titulo: "p95", alineacion: "derecha", celda: (p) => milisegundos(p.p95) },
+  { clave: "max", titulo: "Máx.", alineacion: "derecha", celda: (p) => milisegundos(p.max) },
+  { clave: "promedio", titulo: "Promedio", alineacion: "derecha", celda: (p) => milisegundos(p.promedio) },
+  { clave: "esperaP50", titulo: "Servidor (mediana)", alineacion: "derecha", celda: (p) => milisegundos(p.esperaP50 ?? p.p50) },
+];
+
 const COLUMNAS_ERRORES: TablaColumna<Medicion>[] = [
   { clave: "usuario", titulo: "Usuario" },
   { clave: "variante", titulo: "Variante" },
@@ -67,7 +90,7 @@ const COLUMNAS_ERRORES: TablaColumna<Medicion>[] = [
 const TONO_DESENLACE = { COMPLETADO: "exito", RECHAZADO: "alerta", FALLO: "error" } as const;
 const TEXTO_DESENLACE = { COMPLETADO: "Completado", RECHAZADO: "Rechazado", FALLO: "Falló" } as const;
 
-const COLUMNAS_USUARIOS: TablaColumna<ResultadoUsuario>[] = [
+const columnasUsuarios = (verFlujo: (resultado: ResultadoUsuario) => void): TablaColumna<ResultadoUsuario>[] => [
   { clave: "usuario", titulo: "Usuario", destacada: true },
   { clave: "variante", titulo: "Variante" },
   { clave: "desenlace", titulo: "Desenlace", celda: (r) => <Insignia tono={TONO_DESENLACE[r.desenlace]}>{TEXTO_DESENLACE[r.desenlace]}</Insignia> },
@@ -77,6 +100,16 @@ const COLUMNAS_USUARIOS: TablaColumna<ResultadoUsuario>[] = [
   { clave: "msSistema", titulo: "Sistema", alineacion: "derecha", celda: (r) => segundos(r.msSistema) },
   { clave: "intentosFallidos", titulo: "Intentos fallidos", alineacion: "derecha" },
   { clave: "error", titulo: "Detalle", celda: (r) => r.error ?? "" },
+  {
+    clave: "flujo",
+    titulo: "",
+    celda: (r) => (
+      <Boton variante="texto" tamano="sm" onClick={() => verFlujo(r)} aria-label={`Ver el flujo de peticiones de ${r.usuario}`}>
+        <TimelineIcon />
+        Ver flujo
+      </Boton>
+    ),
+  },
 ];
 
 /** Descarga un texto como archivo desde el navegador. */
@@ -96,6 +129,7 @@ export const DetalleCorridaPage = () => {
   const { data: corrida, isLoading, error } = useCorrida(id);
   const escenarios = useEscenarios();
   const [descargando, setDescargando] = useState(false);
+  const [flujoDe, setFlujoDe] = useState<ResultadoUsuario | null>(null);
 
   if (isLoading) return <Cargador bloque texto="Cargando la corrida…" />;
   if (error || !corrida) return <Alerta tono="error">{error ? mensajeDeError(error) : "La corrida indicada no existe."}</Alerta>;
@@ -180,6 +214,15 @@ export const DetalleCorridaPage = () => {
             />
           </div>
 
+          {(resumen.accionesCriticas?.length ?? 0) > 0 && (
+            <Tabla
+              titulo="Acciones críticas"
+              columnas={COLUMNAS_CRITICAS}
+              filas={resumen.accionesCriticas ?? []}
+              claveFila={(p) => p.paso}
+            />
+          )}
+
           <Tabla titulo="Tiempo del proceso completo" columnas={COLUMNAS_MEDIDAS} filas={medidas} claveFila={(f) => f.medida} />
           <Tabla titulo="Por variante" columnas={COLUMNAS_VARIANTES} filas={resumen.porVariante} claveFila={(v) => v.variante} />
           <Tabla titulo="Tiempo de respuesta por paso" columnas={COLUMNAS_PASOS} filas={resumen.porPaso} claveFila={(p) => p.paso} />
@@ -202,8 +245,10 @@ export const DetalleCorridaPage = () => {
       )}
 
       {corrida.resultados.length > 0 && (
-        <Tabla titulo="Por usuario" columnas={COLUMNAS_USUARIOS} filas={corrida.resultados} claveFila={(r) => r.usuario} />
+        <Tabla titulo="Por usuario" columnas={columnasUsuarios(setFlujoDe)} filas={corrida.resultados} claveFila={(r) => r.usuario} />
       )}
+
+      <FlujoPeticiones idCorrida={corrida.id} resultado={flujoDe} onCerrar={() => setFlujoDe(null)} />
     </div>
   );
 };

@@ -33,6 +33,12 @@ describe("corridas.services", () => {
     expect(pruebasCargaHttp.post).toHaveBeenCalledWith("/escenarios/e/reinicio", { ambiente: "DE", ...opciones });
   });
 
+  it("pide el flujo de peticiones de un usuario de la corrida", async () => {
+    vi.mocked(pruebasCargaHttp.get).mockResolvedValueOnce(respuesta({ peticiones: [{ orden: 1, paso: "Login SSO" }] }));
+    expect(await servicios.obtenerPeticionesUsuario("c 1", "111")).toEqual([{ orden: 1, paso: "Login SSO" }]);
+    expect(vi.mocked(pruebasCargaHttp.get).mock.calls.at(-1)?.[0]).toBe("/corridas/c%201/usuarios/111/peticiones");
+  });
+
   it("pide el reporte como texto", async () => {
     vi.mocked(pruebasCargaHttp.get).mockResolvedValueOnce({ data: "# Reporte" });
     expect(await servicios.obtenerReporte("c")).toBe("# Reporte");
