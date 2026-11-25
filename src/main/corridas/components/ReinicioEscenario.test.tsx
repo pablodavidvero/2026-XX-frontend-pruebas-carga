@@ -53,8 +53,35 @@ describe("ReinicioEscenario", () => {
     expect(await screen.findByText(/listo para otra corrida en Desarrollo/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Reiniciar" }));
 
-    await waitFor(() => expect(servicios.reiniciarEscenario).toHaveBeenCalledWith("e", "DE", { minutosInicio: -5, minutosFin: 120 }));
+    await waitFor(() =>
+      expect(servicios.reiniciarEscenario).toHaveBeenCalledWith("e", "DE", { minutosInicio: -5, minutosFin: 120, conservarConvocatoria: false })
+    );
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith("El escenario se reinició."));
+  });
+
+  it("con el interruptor encendido conserva la convocatoria y oculta el período", async () => {
+    vi.mocked(servicios.reiniciarEscenario).mockResolvedValue("Convocatoria 2026 sin cambios.");
+    renderizar();
+    await userEvent.click(screen.getByRole("button", { name: /reiniciar escenario/i }));
+    expect(await screen.findByLabelText("Minutos para la apertura")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("switch", { name: /conservar la convocatoria/i }));
+    expect(screen.queryByLabelText("Minutos para la apertura")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Reiniciar" }));
+
+    await waitFor(() => expect(servicios.reiniciarEscenario).toHaveBeenCalledWith("e", "DE", expect.objectContaining({ conservarConvocatoria: true })));
+  });
+
+  it("no reinicia si el cierre no es posterior a la apertura", async () => {
+    renderizar();
+    await userEvent.click(screen.getByRole("button", { name: /reiniciar escenario/i }));
+    const cierre = await screen.findByLabelText("Minutos para el cierre");
+    await userEvent.clear(cierre);
+    await userEvent.type(cierre, "-10");
+    await userEvent.click(screen.getByRole("button", { name: "Reiniciar" }));
+
+    expect(await screen.findByText("El cierre debe ser posterior a la apertura.")).toBeInTheDocument();
+    expect(servicios.reiniciarEscenario).not.toHaveBeenCalled();
   });
 
   it("avisa cuando el módulo rechaza el reinicio", async () => {

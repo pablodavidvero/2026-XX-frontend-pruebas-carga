@@ -27,9 +27,10 @@ describe("corridas.services", () => {
       .mockResolvedValueOnce({ data: { valid: true, msg: "El escenario se reinició.", data: {} } });
 
     expect(await servicios.iniciarCorrida({ escenario: "e", ambiente: "DE" })).toEqual({ id: "nueva" });
-    expect(await servicios.reiniciarEscenario("e", "DE", { minutosInicio: -5, minutosFin: 120 })).toBe("El escenario se reinició.");
+    const opciones = { minutosInicio: -5, minutosFin: 120, conservarConvocatoria: true };
+    expect(await servicios.reiniciarEscenario("e", "DE", opciones)).toBe("El escenario se reinició.");
     expect(pruebasCargaHttp.post).toHaveBeenCalledWith("/corridas", { escenario: "e", ambiente: "DE" });
-    expect(pruebasCargaHttp.post).toHaveBeenCalledWith("/escenarios/e/reinicio", { ambiente: "DE", minutosInicio: -5, minutosFin: 120 });
+    expect(pruebasCargaHttp.post).toHaveBeenCalledWith("/escenarios/e/reinicio", { ambiente: "DE", ...opciones });
   });
 
   it("pide el reporte como texto", async () => {

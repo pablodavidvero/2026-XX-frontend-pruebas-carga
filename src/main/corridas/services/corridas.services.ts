@@ -7,7 +7,7 @@ import type {
   Escenario,
   EstadoModulo,
   NuevaCorrida,
-  PeriodoReinicio,
+  OpcionesReinicio,
   RespuestaApi,
 } from "../interfaces/corridas.interface";
 
@@ -56,10 +56,10 @@ export const obtenerReporte = async (id: string): Promise<string> => {
   return data;
 };
 
-export const reiniciarEscenario = async (idEscenario: string, ambiente: string, periodo: PeriodoReinicio): Promise<string> => {
+export const reiniciarEscenario = async (idEscenario: string, ambiente: string, opciones: OpcionesReinicio): Promise<string> => {
   const { data } = await pruebasCargaHttp.post<RespuestaApi<object>>(`/escenarios/${encodeURIComponent(idEscenario)}/reinicio`, {
     ambiente,
-    ...periodo,
+    ...opciones,
   });
   return data.msg;
 };

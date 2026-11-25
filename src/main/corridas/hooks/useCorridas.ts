@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as servicios from "../services/corridas.services";
-import type { NuevaCorrida, PeriodoReinicio } from "../interfaces/corridas.interface";
+import type { NuevaCorrida, OpcionesReinicio } from "../interfaces/corridas.interface";
 
 /** Cada cuánto se consulta una corrida mientras está en curso. */
 const INTERVALO_EN_CURSO_MS = 3000;
@@ -45,8 +45,8 @@ export const useIniciarCorrida = () => {
 export const useReiniciarEscenario = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ escenario, ambiente, periodo }: { escenario: string; ambiente: string; periodo: PeriodoReinicio }) =>
-      servicios.reiniciarEscenario(escenario, ambiente, periodo),
+    mutationFn: ({ escenario, ambiente, opciones }: { escenario: string; ambiente: string; opciones: OpcionesReinicio }) =>
+      servicios.reiniciarEscenario(escenario, ambiente, opciones),
     onSuccess: (_mensaje, { escenario, ambiente }) => queryClient.invalidateQueries({ queryKey: CLAVES.estadoEscenario(escenario, ambiente) }),
   });
 };

@@ -60,10 +60,13 @@ export interface Ambiente {
   usuariosPrueba: number;
 }
 
-/** Con qué período queda el módulo al reiniciar, en minutos respecto de ahora (negativo = ya abrió). */
-export interface PeriodoReinicio {
+/** Cómo reiniciar el módulo. */
+export interface OpcionesReinicio {
+  /** Con qué período queda, en minutos respecto de ahora (negativo = ya abrió). Se ignoran al conservar la convocatoria. */
   minutosInicio: number;
   minutosFin: number;
+  /** No tocar la convocatoria (ni período ni estado): solo anular las solicitudes de prueba. */
+  conservarConvocatoria: boolean;
 }
 
 export type Opciones = Record<string, string | number | boolean>;
